@@ -1,0 +1,143 @@
+# Currency Converter (Beginner Version)
+
+A minimal real-time currency converter built with Java + Spring Boot backend and a plain HTML frontend.
+
+---
+
+## 📁 Project Structure (only 5 key files)
+
+```
+currency-converter/
+├── pom.xml                                        ← Maven configuration
+└── src/main/
+    ├── java/com/example/currency/
+    │   ├── CurrencyConverterApplication.java      ← Program entry (main method)
+    │   ├── ExchangeRateService.java               ← Core rate calculation logic
+    │   └── ConverterController.java               ← Receives HTTP requests
+    └── resources/static/
+        └── index.html                             ← Frontend page (HTML + CSS + JS)
+```
+
+Only **3 Java classes + 1 HTML file + 1 config file**. Total code is under 300 lines.
+
+---
+
+## 🔄 How the program works (understand this and you understand the whole project)
+
+```
+  User opens the browser,
+  enters amount, picks currencies, clicks "Convert"
+         │
+         ▼
+  ┌─────────────────┐
+  │   index.html    │   JavaScript sends a fetch request:
+  │   (frontend)    │   GET /api/convert?from=USD&to=EUR&amount=100
+  └─────────────────┘
+         │
+         ▼  (over the network)
+  ┌──────────────────────┐
+  │ ConverterController  │   Receives the request, calls the service
+  │  (@RestController)   │
+  └──────────────────────┘
+         │
+         ▼
+  ┌──────────────────────┐
+  │ ExchangeRateService  │   Fetches rates from external API, calculates result
+  │     (@Service)       │
+  └──────────────────────┘
+         │
+         ▼  (HTTP request)
+  ┌──────────────────────┐
+  │  open.er-api.com     │   Free exchange rate API (no registration needed)
+  │   (external service) │
+  └──────────────────────┘
+         │
+         ▼  (returns JSON)
+  Response flows back along the same path → frontend displays the result
+```
+
+---
+
+## 🚀 How to run
+
+### Prerequisites
+- JDK 17 (or higher) installed
+- Maven installed (or use IntelliJ IDEA which has it built-in)
+
+### Option 1: Command line (simplest)
+
+```bash
+cd currency-converter
+mvn spring-boot:run
+```
+
+When you see this, it worked:
+```
+  Currency Converter started!
+  Open your browser: http://localhost:8080
+```
+
+### Option 2: Run from IntelliJ IDEA
+
+1. Open the project root folder (the one containing `pom.xml`) in IntelliJ IDEA
+2. Wait for IDEA to download dependencies (progress bar at the bottom right)
+3. Open `CurrencyConverterApplication.java`, right-click → Run
+4. Open http://localhost:8080 in your browser
+
+---
+
+## 🧪 Try it out
+
+**Test 1: Via the web UI**
+- Open http://localhost:8080
+- Enter 100, set From to USD and To to EUR, click "Convert"
+- You should see the real-time conversion result
+
+**Test 2: Hit the API directly (browser address bar)**
+- http://localhost:8080/api/convert?from=USD&to=EUR&amount=100
+- You will see JSON output:
+  ```json
+  {
+    "from": "USD",
+    "to": "EUR",
+    "amount": 100.0,
+    "result": 92.3,
+    "success": true
+  }
+  ```
+
+**Test 3: Health check**
+- http://localhost:8080/api/health
+- Returns `{"status": "ok"}` if the service is running
+
+---
+
+## 📖 Recommended reading order
+
+Read the files in this order to grasp the project quickly:
+
+1. **`CurrencyConverterApplication.java`** — how the main method starts the project
+2. **`ConverterController.java`** — how HTTP requests are received
+3. **`ExchangeRateService.java`** — how the external API is called and how the result is calculated
+4. **`index.html`** — how the frontend uses fetch to communicate with the backend
+
+---
+
+## ⚠️ What this beginner version intentionally leaves out
+
+To keep things understandable for a sophomore CS student, the following are **intentionally omitted**:
+
+| Missing feature | Consequence | The advanced version will add |
+|-----------------|-------------|-------------------------------|
+| Caching | Every request hits the API; slow and wastes quota | In-memory cache (1-hour TTL) |
+| Error handling | try-catch is very basic | Custom exceptions + global handler |
+| Input validation | No check on currency code format | `@Valid` + Bean Validation |
+| Unit tests | None | JUnit 5 + Mockito |
+| Logging | Uses `System.out.println` | SLF4J + Logback |
+| Rate limiting | Anyone can spam it | Bucket4j |
+| Externalized config | API URL hardcoded in code | `application.yml` |
+| Cleaner layering | Model and DTO mixed | Separate Request/Response DTOs |
+
+These are exactly the things you should add in the advanced version — and they also happen to be common interview topics.
+
+---

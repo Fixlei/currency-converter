@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Currency Converter</title>
+
+    <!--
+      =====================================================
+      CSS Styles
+      =====================================================
+      Written plainly on purpose so that the code is
+      easy to read and understand.
+      =====================================================
+    -->
+    <style>
+        /* Page background and font */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Main container (the white card) */
+        .container {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 360px;
+        }
+
+        /* Title */
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+            font-size: 22px;
+        }
+
+        /* Each form row */
+        .row {
+            margin-bottom: 15px;
+        }
+
+        /* Labels */
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        /* Input and select share the same style */
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        /* Convert button */
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        /* Result area */
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4fd;
+            border-radius: 5px;
+            text-align: center;
+            color: #333;
+            font-size: 16px;
+            min-height: 20px;
+        }
+
+        /* Error message style */
+        .error {
+            background-color: #fdecea;
+            color: #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>💱 Currency Converter</h1>
+
+    <!-- Amount input -->
+    <div class="row">
+        <label for="amount">Amount</label>
+        <input type="number" id="amount" value="100" min="0">
+    </div>
+
+    <!-- Source currency -->
+    <div class="row">
+        <label for="from">From</label>
+        <select id="from">
+            <option value="USD">USD - US Dollar</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="GBP">GBP - British Pound</option>
+            <option value="JPY">JPY - Japanese Yen</option>
+            <option value="CNY">CNY - Chinese Yuan</option>
+            <option value="HKD">HKD - Hong Kong Dollar</option>
+        </select>
+    </div>
+
+    <!-- Target currency -->
+    <div class="row">
+        <label for="to">To</label>
+        <select id="to">
+            <option value="EUR">EUR - Euro</option>
+            <option value="USD">USD - US Dollar</option>
+            <option value="GBP">GBP - British Pound</option>
+            <option value="JPY">JPY - Japanese Yen</option>
+            <option value="CNY">CNY - Chinese Yuan</option>
+            <option value="HKD">HKD - Hong Kong Dollar</option>
+        </select>
+    </div>
+
+    <!-- Convert button: calls convert() when clicked -->
+    <button onclick="convert()">Convert</button>
+
+    <!-- Result display area -->
+    <div class="result" id="result">Enter an amount and click "Convert"</div>
+</div>
+
+<!--
+  =====================================================
+  JavaScript
+  =====================================================
+  When the user clicks the button:
+    1. Read the input values
+    2. Build a URL and call the backend
+    3. Show the returned result on the page
+  =====================================================
+-->
+<script>
+    // An async function (network requests are asynchronous)
+    async function convert() {
+        // Step 1: Get values from the page
+        const amount = document.getElementById('amount').value;
+        const from = document.getElementById('from').value;
+        const to = document.getElementById('to').value;
+
+        // Result display element
+        const resultDiv = document.getElementById('result');
+
+        // Simple input validation
+        if (!amount || amount <= 0) {
+            resultDiv.className = 'result error';
+            resultDiv.textContent = 'Please enter an amount greater than 0';
+            return;
+        }
+
+        // Show "loading" indicator
+        resultDiv.className = 'result';
+        resultDiv.textContent = 'Loading...';
+
+        try {
+            // Step 2: Build the backend API URL
+            //   /api/convert?from=USD&to=EUR&amount=100
+            const url = `/api/convert?from=${from}&to=${to}&amount=${amount}`;
+
+            // Step 3: Call the API with the built-in fetch function
+            const response = await fetch(url);
+
+            // Step 4: Parse the returned JSON into a JavaScript object
+            const data = await response.json();
+
+            // Step 5: Update the page based on the response
+            if (data.success) {
+                // Success: show the conversion result (2 decimal places)
+                resultDiv.className = 'result';
+                resultDiv.innerHTML =
+                    `<strong>${data.amount} ${data.from}</strong> = ` +
+                    `<strong>${data.result.toFixed(2)} ${data.to}</strong>`;
+            } else {
+                // Backend returned an error
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Error: ' + data.error;
+            }
+
+        } catch (error) {
+            // Network error or backend is down
+            resultDiv.className = 'result error';
+            resultDiv.textContent = 'Request failed: ' + error.message;
+        }
+    }
+</script>
+
+</body>
+</html>
